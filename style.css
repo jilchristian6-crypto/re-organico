@@ -7,7 +7,7 @@ article.producto[data-id="pote-helado-bambu-160-1bg174"] .producto-imagen { widt
 #modal-producto-visual img[data-producto-id="pote-helado-bambu-160-1bg174"] { width: 100% !important; height: 640px !important; object-fit: contain !important; object-position: center !important; background: #ffffff; }
 @media (max-width: 780px) {
     article.producto[data-id="pote-helado-bambu-160-1bg174"] .producto-visual { min-height: 420px !important; }
-    #modal-producto-visual:has(img[data-producto-id="pote-helado-bambu-160-1bg174"]) { min-height: 520px !important; height: 520px !important; }
+    #modal-producto-visual:has(img[data-producto-id="pote-helado-bambu-160-1bg174"]) { min-height: 520px !important; }
     #modal-producto-visual img[data-producto-id="pote-helado-bambu-160-1bg174"] { height: 520px !important; }
 }
 
@@ -333,4 +333,57 @@ article.producto[data-id="pote-helado-bambu-160-1bg174"] .producto-imagen { widt
         height: 205px !important;
         min-height: 205px !important;
     }
+}
+
+/* =====================================================
+   CORRECCIONES UNIVERSALES: CARRITO Y MODAL
+   ===================================================== */
+
+/* 1. Miniatura de producto en el carrito (selector global) */
+.cart-item img,
+.cotizacion-item img,
+.drawer-cart img,
+.cart-drawer img,
+#carrito img,
+#cotizacion img,
+[class*="cart"] img,
+[class*="cotizacion"] img {
+  width: 64px !important;
+  height: 64px !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  border-radius: 8px !important;
+  background-color: #f4f4f4 !important;
+}
+
+/* 2. Fondo e interior blanco para cualquier modal de Checkout/Cotización */
+.modal,
+.modal-content,
+.checkout-modal,
+.modal-body,
+div[id*="modal"],
+div[class*="modal"] {
+  background-color: #ffffff !important;
+  color: #1f2937 !important;
+}
+
+/* Texto oscuro universal dentro de los modales */
+div[id*="modal"] *,
+div[class*="modal"] * {
+  color: #1f2937 !important;
+}
+
+/* Inputs y campos de formulario visibles */
+div[id*="modal"] input,
+div[id*="modal"] textarea,
+div[id*="modal"] select,
+div[class*="modal"] input,
+div[class*="modal"] textarea,
+div[class*="modal"] select {
+  background-color: #f9fafb !important;
+  color: #111827 !important;
+  border: 1px solid #d1d5db !important;
+  border-radius: 6px !important;
+  padding: 10px 14px !important;
+  width: 100% !important;
 }

@@ -403,7 +403,7 @@ const PRODUCTOS_RESPALDO = [
             }
         ]
     },
-{
+    {
         "id": "pulpa-fast-food-191x136-ydb001",
         "nombre": "Contenedor con tapa de pulpa de celulosa Fast Food 191 × 136 mm",
         "precio": 6817,
@@ -2522,9 +2522,6 @@ function obtenerIdProductoDesdeRutaDirecta() {
             return decodeURIComponent(partes[indice + 1]).trim().toLowerCase();
         }
 
-        // Solo ampliamos el catálogo automáticamente cuando se entra por la ruta canónica.
-        // No usamos ?producto= aquí porque esa URL también se utiliza al abrir un producto desde la portada,
-        // y en ese caso Ver Más Productos debe seguir aumentando normalmente el catálogo.
         return null;
     } catch (error) {
         return null;
@@ -2843,28 +2840,35 @@ function renderizarCarrito() {
 
     elementos.carritoLista.innerHTML = detalle
         .map(
-            (item) => `
-                <article class="carrito-item">
-                    <div class="carrito-item-visual" style="--fondo-producto: ${fondoProducto(item)}">
-                        ${escaparHTML(item.emoji)}
-                    </div>
+            (item) => {
+                const urlImagen = obtenerUrlPublicaProducto(item.imagen_admin_path || item.imagen_path);
+                const imagenVisual = urlImagen
+                    ? `<img src="${escaparHTML(urlImagen)}" alt="${escaparHTML(item.nombre)}" class="cotizacion-item-img">`
+                    : `<span class="producto-emoji">${escaparHTML(item.emoji)}</span>`;
 
-                    <div class="carrito-item-info">
-                        <h3>${escaparHTML(item.nombre)}</h3>
-                        <span><strong>${escaparHTML(item.presentacion.nombre)}</strong> · ${escaparHTML(resumenPresentacion(item.presentacion))}</span>
-                        <span>${formatearPrecio(item.presentacion.precio)} por ${escaparHTML(item.presentacion.nombre.toLowerCase())}</span>
-                        <small>${escaparHTML(resumenCantidadItem(item))}</small>
-
-                        <div class="control-cantidad">
-                            <button type="button" data-carrito="restar" data-key="${escaparHTML(item.claveCarrito)}" aria-label="Restar una presentación">−</button>
-                            <strong>${item.cantidad}</strong>
-                            <button type="button" data-carrito="sumar" data-key="${escaparHTML(item.claveCarrito)}" aria-label="Agregar una presentación">+</button>
+                return `
+                    <article class="carrito-item">
+                        <div class="carrito-item-visual" style="--fondo-producto: ${fondoProducto(item)}">
+                            ${imagenVisual}
                         </div>
-                    </div>
 
-                    <button class="carrito-item-eliminar" type="button" data-carrito="eliminar" data-key="${escaparHTML(item.claveCarrito)}" aria-label="Eliminar producto">×</button>
-                </article>
-            `
+                        <div class="carrito-item-info">
+                            <h3>${escaparHTML(item.nombre)}</h3>
+                            <span><strong>${escaparHTML(item.presentacion.nombre)}</strong> · ${escaparHTML(resumenPresentacion(item.presentacion))}</span>
+                            <span>${formatearPrecio(item.presentacion.precio)} por ${escaparHTML(item.presentacion.nombre.toLowerCase())}</span>
+                            <small>${escaparHTML(resumenCantidadItem(item))}</small>
+
+                            <div class="control-cantidad">
+                                <button type="button" data-carrito="restar" data-key="${escaparHTML(item.claveCarrito)}" aria-label="Restar una presentación">−</button>
+                                <strong>${item.cantidad}</strong>
+                                <button type="button" data-carrito="sumar" data-key="${escaparHTML(item.claveCarrito)}" aria-label="Agregar una presentación">+</button>
+                            </div>
+                        </div>
+
+                        <button class="carrito-item-eliminar" type="button" data-carrito="eliminar" data-key="${escaparHTML(item.claveCarrito)}" aria-label="Eliminar producto">×</button>
+                    </article>
+                `;
+            }
         )
         .join("");
 
@@ -3479,17 +3483,17 @@ function actualizarNavegacion() {
 
     function agregarEnlacesProducto() {
         document.querySelectorAll("article.producto[data-id]").forEach((tarjeta) => {
-  const id = tarjeta.dataset.id;
-  if (!id || tarjeta.querySelector(`.${CLASE_ENLACE}`)) return;
+            const id = tarjeta.dataset.id;
+            if (!id || tarjeta.querySelector(`.${CLASE_ENLACE}`)) return;
 
-  const enlace = document.createElement("a");
-  enlace.className = CLASE_ENLACE;
-  enlace.href = crearUrlProducto(id);
-  enlace.textContent = "🔗 Link de Producto";
-  enlace.setAttribute("aria-label", "Abrir producto y obtener su enlace directo");
+            const enlace = document.createElement("a");
+            enlace.className = CLASE_ENLACE;
+            enlace.href = crearUrlProducto(id);
+            enlace.textContent = "🔗 Link de Producto";
+            enlace.setAttribute("aria-label", "Abrir producto y obtener su enlace directo");
 
-  const acciones = tarjeta.querySelector(".producto-acciones") || tarjeta;
-  acciones.append(enlace);
+            const acciones = tarjeta.querySelector(".producto-acciones") || tarjeta;
+            acciones.append(enlace);
         });
     }
 
@@ -3503,21 +3507,21 @@ function actualizarNavegacion() {
         ultimoProductoAbierto = id;
         boton.click();
         setTimeout(() => {
-  const modal = document.getElementById("modal-producto");
-  if (modal) modal.scrollIntoView({ behavior: "smooth", block: "center" });
+            const modal = document.getElementById("modal-producto");
+            if (modal) modal.scrollIntoView({ behavior: "smooth", block: "center" });
         }, 100);
     }
 
     function actualizarUrlAlAbrirProducto() {
         document.addEventListener("click", (evento) => {
-  const boton = evento.target.closest('[data-accion="detalle"][data-id]');
-  if (!boton) return;
-  const id = boton.dataset.id;
-  if (!id) return;
-  const url = new URL(window.location.href);
-  url.searchParams.set(PARAMETRO_PRODUCTO, id);
-  history.replaceState({ producto: id }, "", url.toString());
-  ultimoProductoAbierto = id;
+            const boton = evento.target.closest('[data-accion="detalle"][data-id]');
+            if (!boton) return;
+            const id = boton.dataset.id;
+            if (!id) return;
+            const url = new URL(window.location.href);
+            url.searchParams.set(PARAMETRO_PRODUCTO, id);
+            history.replaceState({ producto: id }, "", url.toString());
+            ultimoProductoAbierto = id;
         }, true);
     }
 
@@ -3526,8 +3530,8 @@ function actualizarNavegacion() {
         if (!catalogo) return;
 
         const observer = new MutationObserver(() => {
-  agregarEnlacesProducto();
-  abrirProductoDesdeUrl();
+            agregarEnlacesProducto();
+            abrirProductoDesdeUrl();
         });
         observer.observe(catalogo, { childList: true, subtree: true });
 
@@ -3539,28 +3543,28 @@ function actualizarNavegacion() {
     const estilo = document.createElement("style");
     estilo.textContent = `
         .enlace-producto-directo {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin-top: 8px;
-  padding: 9px 13px;
-  border: 1px solid #6f9b73;
-  border-radius: 999px;
-  background: #f3f8f1;
-  color: #2f6840;
-  font-size: 13px;
-  font-weight: 800;
-  line-height: 1.1;
-  text-decoration: none;
-  cursor: pointer;
-  transition: .2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 8px;
+            padding: 9px 13px;
+            border: 1px solid #6f9b73;
+            border-radius: 999px;
+            background: #f3f8f1;
+            color: #2f6840;
+            font-size: 13px;
+            font-weight: 800;
+            line-height: 1.1;
+            text-decoration: none;
+            cursor: pointer;
+            transition: .2s ease;
         }
         .enlace-producto-directo:hover,
         .enlace-producto-directo:focus-visible {
-  background: #e5f0e3;
-  color: #235331;
-  transform: translateY(-1px);
+            background: #e5f0e3;
+            color: #235331;
+            transform: translateY(-1px);
         }
     `;
     document.head.append(estilo);
@@ -3632,7 +3636,7 @@ function actualizarNavegacion() {
         .enlace-compartible-producto { margin:20px 0 8px; padding:14px; border:1px solid #d8e4da; border-radius:14px; background:#f5f9f5; }
         .titulo-enlace-producto { margin-bottom:9px; color:#165b38; font-weight:800; font-size:14px; }
         .fila-enlace-producto { display:flex; gap:8px; }
-        .fila-enlace-producto input { min-width:0; flex:1; padding:10px 11px; border:1px solid #d5dcd7; border-radius:9px; background:#fff; color:#555; font-size:12px; }
+        .fila-enlace-producto input { min-width:0; flex:1; padding:10px 11px; border:1px solid #d5dcd7; border-radius:99px; background:#fff; color:#555; font-size:12px; }
         .fila-enlace-producto button { padding:10px 13px; border:0; border-radius:9px; background:#195b38; color:#fff; font-weight:800; cursor:pointer; white-space:nowrap; }
         .texto-enlace-producto { margin-top:7px; color:#68736c; font-size:12px; }
         @media (max-width:600px) { .fila-enlace-producto { flex-direction:column; } }
@@ -3641,8 +3645,6 @@ function actualizarNavegacion() {
     new MutationObserver(agregarEnlaceVisible).observe(document.body, {childList:true, subtree:true});
     agregarEnlaceVisible();
 })();
-
-
 
 
 /* Re Orgánico: apertura robusta de producto desde URL v2 */
@@ -3671,7 +3673,7 @@ function actualizarNavegacion() {
         const botones = document.querySelectorAll('[data-accion="detalle"][data-id]');
         let boton = null;
         botones.forEach((item) => {
-  if (!boton && item.dataset.id === id) boton = item;
+            if (!boton && item.dataset.id === id) boton = item;
         });
 
         if (!boton) return false;
@@ -3679,8 +3681,8 @@ function actualizarNavegacion() {
         abierto = id;
         boton.click();
         setTimeout(() => {
-  const modal = document.getElementById("modal-producto");
-  if (modal) modal.scrollIntoView({ behavior: "smooth", block: "center" });
+            const modal = document.getElementById("modal-producto");
+            if (modal) modal.scrollIntoView({ behavior: "smooth", block: "center" });
         }, 200);
         return true;
     }
@@ -3692,8 +3694,8 @@ function actualizarNavegacion() {
 
         let intentos = 0;
         const temporizador = setInterval(() => {
-  intentos += 1;
-  if (intentarAbrir() || intentos >= 60) clearInterval(temporizador);
+            intentos += 1;
+            if (intentarAbrir() || intentos >= 60) clearInterval(temporizador);
         }, 500);
     }
 

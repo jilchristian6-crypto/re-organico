@@ -339,7 +339,7 @@ article.producto[data-id="pote-helado-bambu-160-1bg174"] .producto-imagen { widt
    CORRECCIONES UNIVERSALES: CARRITO Y MODAL
    ===================================================== */
 
-/* 1. Miniatura de producto en el carrito (selector global) */
+/* 1. Miniatura limpia para TODAS las fotos de productos en el carrito */
 .cart-item img,
 .cotizacion-item img,
 .drawer-cart img,
@@ -350,10 +350,15 @@ article.producto[data-id="pote-helado-bambu-160-1bg174"] .producto-imagen { widt
 [class*="cotizacion"] img {
   width: 64px !important;
   height: 64px !important;
-  object-fit: cover !important;
+  max-width: 64px !important;
+  max-height: 64px !important;
+  object-fit: contain !important;       /* Foto entera visible sin estirar */
   object-position: center !important;
-  border-radius: 8px !important;
-  background-color: #f4f4f4 !important;
+  background-color: #ffffff !important; /* Fondo blanco prolijo */
+  border: 1px solid #e5e7eb !important; /* Borde delicado */
+  border-radius: 8px !important;        /* Esquinas suavizadas */
+  padding: 4px !important;              /* Aire interno */
+  box-sizing: border-box !important;
 }
 
 /* 2. Fondo e interior blanco para cualquier modal de Checkout/Cotización */
